@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="나전칠기 컨셉의 노벨상 수상자 명언 수첩 웹앱">
+  <title>노벨상 명언 수첩</title>
+  <style>
+    :root {
+      --black: #05080a;
+      --lacquer: #081017;
+      --card: #0b1219;
+      --gold: #d8b774;
+      --gold-deep: #8e7041;
+      --paper: #f3dfb7;
+      --muted: #c8aa75;
+      --jade: #80dfd2;
+      --violet: #b99ded;
+      --pearl: #f8f1dc;
+      --rose: #d7a7cf;
+      --line: rgba(216, 183, 116, 0.68);
+      --shadow: 0 26px 70px rgba(0, 0, 0, 0.7);
+    }
+
+    * { box-sizing: border-box; }
+
+    html { min-height: 100%; }
+
+    body {
+      min-height: 100vh;
+      margin: 0;
+      overflow-x: hidden;
+      color: var(--paper);
+      font-family: "Noto Serif KR", "Nanum Myeongjo", "Apple SD Gothic Neo", Georgia, serif;
+      background:
+        radial-gradient(circle at 50% 8%, rgba(216, 183, 116, 0.08), transparent 21%),
+        radial-gradient(circle at 18% 22%, rgba(128, 223, 210, 0.09), transparent 24%),
+        radial-gradient(circle at 87% 68%, rgba(185, 157, 237, 0.12), transparent 25%),
+        linear-gradient(135deg, #020506 0%, #071018 42%, #100d18 100%);
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    /* 옻칠 표면의 은은한 결, 별빛 같은 자개 가루 */
+    body::before {
+      opacity: 0.62;
+      background:
+        radial-gradient(circle at 10% 11%, rgba(255,255,255,.55) 0 1px, transparent 1.8px),
+        radial-gradient(circle at 26% 72%, rgba(128,223,210,.5) 0 1px, transparent 1.7px),
+        radial-gradient(circle at 76% 19%, rgba(185,157,237,.5) 0 1px, transparent 1.6px),
+        repeating-linear-gradient(116deg, transparent 0 27px, rgba(255,255,255,.025) 28px 29px, transparent 30px 56px);
+      background-size: 190px 190px, 260px 260px, 230px 230px, auto;
+      mix-blend-mode: screen;
+    }
+
+    /* 레퍼런스처럼 오른쪽 아래에 크게 흐르는 파도 문양 */
+    body::after {
+      opacity: 0.72;
+      background:
+        repeating-radial-gradient(ellipse at 88% 96%, transparent 0 18px, rgba(216,183,116,.42) 19px 20px, transparent 21px 32px),
+        repeating-radial-gradient(ellipse at 101% 92%, transparent 0 22px, rgba(128,223,210,.2) 23px 25px, transparent 26px 39px),
+        repeating-radial-gradient(ellipse at 92% 105%, transparent 0 30px, rgba(185,157,237,.22) 31px 33px, transparent 34px 51px);
+      mask-image: linear-gradient(135deg, transparent 0 48%, #000 72%);
+    }
+
+    button { font: inherit; }
+
+    .app {
+      position: relative;
+      z-index: 1;
+      width: min(700px, 100%);
+      min-height: 100vh;
+      margin: 0 auto;
+      padding: 24px clamp(16px, 4vw, 34px) 32px;
+    }
+
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 44px;
+      color: var(--gold);
+    }
+
+    .icon-button {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      place-items: center;
+      border: 0;
+      color: var(--gold);
+      cursor: pointer;
+      background: transparent;
+      text-shadow: 0 0 14px rgba(216, 183, 116, .28);
+    }
+
+    .hamburger,
+    .star {
+      font-size: 2rem;
+      line-height: 1;
+    }
+
+    .title-wrap {
+      margin-top: -18px;
+      text-align: center;
+    }
+
+    .title-line {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+    }
+
+    h1 {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(2.25rem, 7vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: 0;
+      text-shadow: 0 0 16px rgba(216,183,116,.22), 0 2px 0 #4d3d24;
+    }
+
+    .subtitle {
+      margin: 4px 0 0;
+      color: var(--muted);
+      font-size: clamp(.95rem, 2.5vw, 1.15rem);
+    }
+
+    .butterfly {
+      position: relative;
+      width: 44px;
+      height: 36px;
+      flex: 0 0 auto;
+      filter: drop-shadow(0 0 8px rgba(128,223,210,.28));
+    }
+
+    .butterfly::before,
+    .butterfly::after {
+      content: "";
+      position: absolute;
+      top: 7px;
+      width: 23px;
+      height: 23px;
+      border: 1px solid rgba(216,183,116,.65);
+      background:
+        radial-gradient(circle at 55% 45%, var(--pearl) 0 10%, transparent 12%),
+        linear-gradient(135deg, rgba(128,223,210,.95), rgba(185,157,237,.8) 55%, rgba(243,223,183,.75));
+      clip-path: polygon(7% 4%, 100% 24%, 70% 96%, 20% 72%);
+    }
+
+    .butterfly::before {
+      left: 0;
+      transform: rotate(-24deg);
+    }
+
+    .butterfly::after {
+      right: 0;
+      transform: scaleX(-1) rotate(-24deg);
+    }
+
+    .butterfly.left { transform: rotate(-14deg); }
+    .butterfly.right { transform: rotate(14deg) scaleX(-1); }
+
+    .stage {
+      position: relative;
+      margin-top: 28px;
+    }
+
+    .side-branch {
+      position: fixed;
+      right: max(10px, calc((100vw - 700px) / 2 - 82px));
+      top: 23vh;
+      width: 145px;
+      height: 360px;
+      opacity: .7;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse at 58% 8%, var(--rose) 0 6px, transparent 7px),
+        radial-gradient(ellipse at 38% 18%, var(--jade) 0 5px, transparent 6px),
+        radial-gradient(ellipse at 70% 28%, var(--pearl) 0 5px, transparent 6px),
+        radial-gradient(ellipse at 30% 42%, var(--violet) 0 6px, transparent 7px),
+        radial-gradient(ellipse at 66% 53%, var(--jade) 0 5px, transparent 6px),
+        linear-gradient(72deg, transparent 0 46%, rgba(216,183,116,.55) 47% 48%, transparent 49%);
+      filter: drop-shadow(0 0 9px rgba(128,223,210,.16));
+    }
+
+    .quote-card {
+      position: relative;
+      min-height: 462px;
+      padding: 28px clamp(22px, 5vw, 42px) 34px;
+      overflow: hidden;
+      border: 1px solid rgba(216,183,116,.54);
+      border-radius: 26px;
+      background:
+        radial-gradient(circle at 50% 3%, rgba(255,255,255,.08), transparent 18%),
+        radial-gradient(circle at 10% 18%, rgba(128,223,210,.08), transparent 24%),
+        linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.012)),
+        var(--card);
+      box-shadow: var(--shadow), inset 0 0 0 1px rgba(255,255,255,.04);
+      transition: opacity .44s ease, transform .44s ease;
+    }
+
+    .quote-card::before {
+      content: "";
+      position: absolute;
+      inset: 13px;
+      border: 1px solid rgba(216,183,116,.45);
+      border-radius: 20px;
+      pointer-events: none;
+      box-shadow: inset 0 0 34px rgba(0,0,0,.36);
+    }
+
+    .quote-card::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      opacity: .25;
+      pointer-events: none;
+      background:
+        repeating-linear-gradient(116deg, transparent 0 18px, rgba(255,255,255,.045) 19px 20px, transparent 21px 38px),
+        radial-gradient(circle at 86% 18%, rgba(185,157,237,.2), transparent 22%);
+      mix-blend-mode: screen;
+    }
+
+    .corner {
+      position: absolute;
+      width: 112px;
+      height: 112px;
+      pointer-events: none;
+      opacity: .88;
+    }
+
+    .corner::before,
+    .corner::after {
+      content: "";
+      position: absolute;
+      border-color: rgba(216,183,116,.86);
+      border-style: solid;
+    }
+
+    .corner::before {
+      inset: 0;
+      border-width: 2px 0 0 2px;
+      border-radius: 20px 0 0 0;
+    }
+
+    .corner::after {
+      top: 14px;
+      left: 14px;
+      width: 72px;
+      height: 72px;
+      border-width: 1px 0 0 1px;
+      border-radius: 16px 0 0 0;
+    }
+
+    .corner.tl { top: 24px; left: 24px; }
+    .corner.br { right: 24px; bottom: 24px; transform: rotate(180deg); }
+
+    .inlay {
+      position: absolute;
+      pointer-events: none;
+      z-index: 1;
+    }
+
+    .flower-branch {
+      width: 150px;
+      height: 92px;
+      background:
+        radial-gradient(circle at 22% 60%, var(--jade) 0 4px, transparent 5px),
+        radial-gradient(circle at 34% 44%, var(--rose) 0 5px, transparent 6px),
+        radial-gradient(circle at 46% 30%, var(--pearl) 0 4px, transparent 5px),
+        radial-gradient(circle at 58% 20%, var(--violet) 0 5px, transparent 6px),
+        radial-gradient(circle at 70% 28%, var(--jade) 0 4px, transparent 5px),
+        radial-gradient(ellipse at 51% 36%, rgba(128,223,210,.75) 0 9px, transparent 10px),
+        linear-gradient(153deg, transparent 0 44%, rgba(216,183,116,.42) 45% 46%, transparent 47%);
+      filter: drop-shadow(0 0 8px rgba(128,223,210,.2));
+    }
+
+    .flower-branch.top-left { top: 42px; left: 72px; transform: rotate(-14deg); }
+    .flower-branch.top-right { top: 40px; right: 70px; transform: scaleX(-1) rotate(-14deg); }
+    .flower-branch.bottom-left { bottom: 24px; left: 36px; width: 150px; transform: rotate(20deg); opacity: .8; }
+
+    .mini-butterfly {
+      top: 82px;
+      left: 68px;
+      width: 54px;
+      height: 42px;
+      transform: rotate(-18deg);
+      filter: drop-shadow(0 0 12px rgba(128,223,210,.25));
+    }
+
+    .mini-butterfly::before,
+    .mini-butterfly::after {
+      content: "";
+      position: absolute;
+      width: 30px;
+      height: 28px;
+      border: 1px solid rgba(216,183,116,.58);
+      background: linear-gradient(135deg, var(--jade), var(--violet) 55%, var(--pearl));
+      clip-path: polygon(0 12%, 100% 24%, 67% 100%, 12% 75%);
+    }
+
+    .mini-butterfly::before { left: 0; transform: rotate(-20deg); }
+    .mini-butterfly::after { right: 0; transform: scaleX(-1) rotate(-20deg); }
+
+    .wave-inlay {
+      right: 32px;
+      bottom: 20px;
+      width: 230px;
+      height: 120px;
+      opacity: .84;
+      background:
+        repeating-radial-gradient(ellipse at 78% 100%, transparent 0 13px, rgba(216,183,116,.72) 14px 15px, transparent 16px 25px),
+        repeating-radial-gradient(ellipse at 66% 99%, transparent 0 15px, rgba(128,223,210,.38) 16px 18px, transparent 19px 30px),
+        repeating-radial-gradient(ellipse at 84% 104%, transparent 0 19px, rgba(185,157,237,.36) 20px 22px, transparent 23px 36px);
+      mask-image: linear-gradient(135deg, transparent 0 18%, #000 44%);
+    }
+
+    .portrait {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      width: 104px;
+      height: 104px;
+      margin: 0 auto 10px;
+      place-items: center;
+      overflow: hidden;
+      border: 2px solid rgba(243,223,183,.86);
+      border-radius: 50%;
+      background:
+        radial-gradient(circle at 50% 28%, #d8d8d0 0 17%, transparent 18%),
+        radial-gradient(ellipse at 50% 83%, #c9c9bf 0 28%, transparent 29%),
+        radial-gradient(circle at 50% 48%, #6c6c69 0 38%, #2a2c2e 39% 62%, #0b0d0f 63%);
+      box-shadow: 0 0 0 5px rgba(0,0,0,.35), 0 0 22px rgba(216,183,116,.16);
+      filter: grayscale(.75);
+    }
+
+    .portrait span {
+      margin-top: 58px;
+      color: rgba(255,255,255,.9);
+      font-family: Georgia, serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 0;
+    }
+
+    .card-content {
+      position: relative;
+      z-index: 2;
+      text-align: center;
+    }
+
+    .name {
+      margin: 0;
+      color: var(--gold);
+      font-size: clamp(1.9rem, 5vw, 2.48rem);
+      line-height: 1.15;
+      text-shadow: 0 0 16px rgba(216,183,116,.18);
+    }
+
+    .original {
+      margin: 2px 0 0;
+      color: #e7c98d;
+      font-size: 1.08rem;
+    }
+
+    .prize {
+      margin: 4px 0 8px;
+      color: var(--muted);
+      font-size: .96rem;
+    }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      width: min(270px, 68%);
+      gap: 12px;
+      margin: 0 auto 12px;
+      color: var(--gold);
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(216,183,116,.65));
+    }
+
+    .divider::after { background: linear-gradient(90deg, rgba(216,183,116,.65), transparent); }
+
+    .quote {
+      max-width: 590px;
+      margin: 0 auto;
+      color: #fff4da;
+      font-size: clamp(1.24rem, 3.7vw, 1.7rem);
+      font-weight: 600;
+      line-height: 1.62;
+      word-break: keep-all;
+      text-wrap: balance;
+    }
+
+    .description {
+      max-width: 520px;
+      margin: 0 auto 14px;
+      color: rgba(243,223,183,.75);
+      font-size: .95rem;
+      word-break: keep-all;
+    }
+
+    .card-animating-next { opacity: 0; transform: translateX(24px) scale(.985); }
+    .card-animating-prev { opacity: 0; transform: translateX(-24px) scale(.985); }
+
+    .controls {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: clamp(24px, 7vw, 64px);
+      margin-top: 22px;
+    }
+
+    .round-button {
+      position: relative;
+      display: grid;
+      width: 80px;
+      height: 80px;
+      place-items: center;
+      overflow: hidden;
+      border: 1px solid rgba(216,183,116,.76);
+      border-radius: 50%;
+      color: var(--gold);
+      cursor: pointer;
+      background:
+        radial-gradient(circle at 34% 22%, rgba(255,255,255,.14), transparent 23%),
+        radial-gradient(circle at 70% 76%, rgba(185,157,237,.18), transparent 28%),
+        #101419;
+      box-shadow: 0 14px 34px rgba(0,0,0,.48), inset 0 0 0 4px rgba(216,183,116,.1);
+      transition: transform .22s ease, box-shadow .22s ease;
+    }
+
+    .round-button::before {
+      content: "";
+      position: absolute;
+      inset: -45%;
+      background: linear-gradient(115deg, transparent 42%, rgba(255,255,255,.58), transparent 57%);
+      transform: translateX(-62%);
+      transition: transform .7s ease;
+    }
+
+    .round-button:hover,
+    .round-button:focus-visible {
+      transform: translateY(-4px);
+      box-shadow: 0 18px 44px rgba(0,0,0,.55), 0 0 22px rgba(128,223,210,.2);
+      outline: none;
+    }
+
+    .round-button:hover::before,
+    .round-button:focus-visible::before { transform: translateX(62%); }
+
+    .round-button span {
+      position: relative;
+      z-index: 1;
+      font-size: 2.4rem;
+      line-height: 1;
+    }
+
+    .counter {
+      margin: 18px 0 0;
+      color: var(--muted);
+      text-align: center;
+      font-size: .92rem;
+    }
+
+    .dots {
+      display: flex;
+      justify-content: center;
+      gap: 13px;
+      margin-top: 14px;
+    }
+
+    .dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      background: rgba(255,255,255,.2);
+      box-shadow: inset 0 0 0 1px rgba(255,255,255,.08);
+    }
+
+    .dot.active {
+      background: linear-gradient(135deg, var(--pearl), var(--jade), var(--violet));
+      box-shadow: 0 0 16px rgba(128,223,210,.46);
+    }
+
+    .note {
+      margin: 18px auto 0;
+      color: rgba(243,223,183,.48);
+      text-align: center;
+      font-size: .82rem;
+    }
+
+    @media (max-width: 720px) {
+      .app { padding-top: 14px; }
+      .title-wrap { margin-top: -8px; }
+      .butterfly { width: 31px; height: 28px; }
+      .stage { margin-top: 20px; }
+      .quote-card {
+        min-height: 540px;
+        padding: 24px 18px 30px;
+        border-radius: 22px;
+      }
+      .portrait {
+        width: 110px;
+        height: 110px;
+        margin-top: 18px;
+      }
+      .flower-branch.top-left { left: 28px; top: 28px; transform: scale(.75) rotate(-8deg); transform-origin: top left; }
+      .flower-branch.top-right { right: 18px; top: 26px; transform: scale(.72) scaleX(-1) rotate(-10deg); transform-origin: top right; }
+      .mini-butterfly { left: 30px; top: 84px; transform: scale(.75) rotate(-18deg); transform-origin: top left; }
+      .wave-inlay { right: 8px; bottom: 12px; transform: scale(.76); transform-origin: bottom right; }
+      .side-branch { display: none; }
+      .controls { gap: 24px; margin-top: 22px; }
+      .round-button { width: 72px; height: 72px; }
+      .round-button span { font-size: 2rem; }
+      .dots { gap: 9px; }
+      .dot { width: 10px; height: 10px; }
+    }
+
+    @media (max-width: 430px) {
+      .quote-card { min-height: 560px; }
+      .quote { font-size: 1.28rem; }
+      .controls { gap: 16px; }
+      .round-button { width: 64px; height: 64px; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *,
+      *::before,
+      *::after {
+        animation-duration: .001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: .001ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="side-branch" aria-hidden="true"></div>
+
+  <div class="app">
+    <nav class="topbar" aria-label="상단 장식 메뉴">
+      <button class="icon-button" type="button" aria-label="메뉴"><span class="hamburger">☰</span></button>
+      <button class="icon-button" type="button" aria-label="즐겨찾기"><span class="star">☆</span></button>
+    </nav>
+
+    <header class="title-wrap">
+      <div class="title-line">
+        <span class="butterfly left" aria-hidden="true"></span>
+        <h1>명언 수첩</h1>
+        <span class="butterfly right" aria-hidden="true"></span>
+      </div>
+      <p class="subtitle">노벨상 수상자들의 지혜</p>
+    </header>
+
+    <main class="stage">
+      <article class="quote-card" id="quoteCard" aria-live="polite">
+        <span class="corner tl" aria-hidden="true"></span>
+        <span class="corner br" aria-hidden="true"></span>
+        <span class="inlay flower-branch top-left" aria-hidden="true"></span>
+        <span class="inlay flower-branch top-right" aria-hidden="true"></span>
+        <span class="inlay flower-branch bottom-left" aria-hidden="true"></span>
+        <span class="inlay mini-butterfly" aria-hidden="true"></span>
+        <span class="inlay wave-inlay" aria-hidden="true"></span>
+
+        <div class="card-content">
+          <div class="portrait" aria-hidden="true"><span id="portraitInitials">MC</span></div>
+          <h2 class="name" id="laureateName"></h2>
+          <p class="original" id="originalName"></p>
+          <p class="prize" id="prizeText"></p>
+          <p class="description" id="description"></p>
+          <div class="divider" aria-hidden="true">✽</div>
+          <p class="quote" id="quoteText"></p>
+        </div>
+      </article>
+
+      <div class="controls">
+        <button class="round-button" type="button" id="prevButton" aria-label="이전 명언"><span aria-hidden="true">←</span></button>
+        <button class="round-button" type="button" id="randomButton" aria-label="랜덤 명언"><span aria-hidden="true">↝</span></button>
+        <button class="round-button" type="button" id="nextButton" aria-label="다음 명언"><span aria-hidden="true">→</span></button>
+      </div>
+
+      <p class="counter" id="counter"></p>
+      <div class="dots" id="dots" aria-hidden="true"></div>
+      <p class="note">좌우 방향키로도 넘길 수 있습니다. 배포 전에는 원문 출처와 번역을 검수해 주세요.</p>
+    </main>
+  </div>
+
+  <script>
+    // 이 배열만 바꾸면 검증된 원문, 출처, 번역으로 쉽게 교체할 수 있습니다.
+    const quotes = [
+      { quote: "삶에서 두려워할 것은 아무것도 없다. 다만 이해해야 할 뿐이다.", name: "마리 퀴리", originalName: "Marie Curie", year: "1903, 1911", prize: "물리학상, 화학상", description: "방사능 연구로 과학의 지평을 바꾼 두 차례의 노벨상 수상자.", source: "" },
+      { quote: "상상력은 지식보다 중요하다.", name: "알베르트 아인슈타인", originalName: "Albert Einstein", year: "1921", prize: "물리학상", description: "현대 물리학의 언어를 새로 쓴 이론 물리학자.", source: "" },
+      { quote: "우리가 중요한 문제에 침묵하는 순간, 우리의 삶은 끝나기 시작한다.", name: "마틴 루터 킹 주니어", originalName: "Martin Luther King Jr.", year: "1964", prize: "평화상", description: "비폭력 저항으로 인권과 평등의 길을 밝힌 시민권 운동가.", source: "" },
+      { quote: "구름이 내 삶으로 들어온 것은 비를 내리기 위해서가 아니라, 노을에 색을 더하기 위해서였다.", name: "라빈드라나트 타고르", originalName: "Rabindranath Tagore", year: "1913", prize: "문학상", description: "동서양의 감수성을 잇는 시와 노래로 세계 문학을 넓힌 시인.", source: "" },
+      { quote: "교육은 세상을 바꿀 수 있는 가장 강력한 무기다.", name: "넬슨 만델라", originalName: "Nelson Mandela", year: "1993", prize: "평화상", description: "화해와 민주주의를 향해 남아프리카의 역사를 이끈 지도자.", source: "" },
+      { quote: "한 아이, 한 교사, 한 권의 책, 한 자루의 펜이 세상을 바꿀 수 있다.", name: "말랄라 유사프자이", originalName: "Malala Yousafzai", year: "2014", prize: "평화상", description: "모든 아이의 배움 권리를 위해 목소리를 낸 최연소 수상자.", source: "" },
+      { quote: "첫 번째 원칙은 자기 자신을 속이지 않는 것이다. 그리고 자신이 가장 속이기 쉬운 사람이다.", name: "리처드 파인만", originalName: "Richard Feynman", year: "1965", prize: "물리학상", description: "호기심과 명료함으로 양자전기역학을 설명한 물리학자.", source: "" },
+      { quote: "용기란 압박 속에서도 품위를 잃지 않는 것이다.", name: "어니스트 헤밍웨이", originalName: "Ernest Hemingway", year: "1954", prize: "문학상", description: "절제된 문장으로 인간의 용기와 상처를 기록한 소설가.", source: "" },
+      { quote: "읽고 싶은 책이 있는데 아직 쓰이지 않았다면, 당신이 써야 한다.", name: "토니 모리슨", originalName: "Toni Morrison", year: "1993", prize: "문학상", description: "기억과 언어, 흑인 여성의 삶을 깊게 새긴 문학가.", source: "" },
+      { quote: "우리 모두가 위대한 일을 할 수는 없다. 그러나 작은 일을 위대한 사랑으로 할 수는 있다.", name: "마더 테레사", originalName: "Mother Teresa", year: "1979", prize: "평화상", description: "가장 낮은 곳의 고통을 돌보는 사랑의 실천을 남긴 인물.", source: "" }
+    ];
+
+    const quoteCard = document.querySelector("#quoteCard");
+    const quoteText = document.querySelector("#quoteText");
+    const laureateName = document.querySelector("#laureateName");
+    const originalName = document.querySelector("#originalName");
+    const prizeText = document.querySelector("#prizeText");
+    const description = document.querySelector("#description");
+    const counter = document.querySelector("#counter");
+    const dots = document.querySelector("#dots");
+    const portraitInitials = document.querySelector("#portraitInitials");
+
+    let currentIndex = 0;
+    let isAnimating = false;
+
+    function getInitials(name) {
+      return name.split(" ").map((word) => word[0]).join("").slice(0, 2).toUpperCase();
+    }
+
+    function renderDots() {
+      dots.innerHTML = quotes.map((_, index) => `<span class="dot${index === currentIndex ? " active" : ""}"></span>`).join("");
+    }
+
+    function renderQuote() {
+      const item = quotes[currentIndex];
+      quoteText.textContent = item.quote;
+      laureateName.textContent = item.name;
+      originalName.textContent = item.originalName;
+      prizeText.textContent = `${item.prize} (${item.year})`;
+      description.textContent = item.description;
+      portraitInitials.textContent = getInitials(item.originalName);
+      counter.textContent = `${currentIndex + 1} / ${quotes.length}`;
+      renderDots();
+    }
+
+    function transitionTo(nextIndex, direction) {
+      if (isAnimating || nextIndex === currentIndex) return;
+      isAnimating = true;
+      quoteCard.classList.add(direction === "prev" ? "card-animating-prev" : "card-animating-next");
+      window.setTimeout(() => {
+        currentIndex = nextIndex;
+        renderQuote();
+        quoteCard.classList.remove("card-animating-prev", "card-animating-next");
+        window.setTimeout(() => { isAnimating = false; }, 450);
+      }, 250);
+    }
+
+    function moveCard(direction) {
+      const nextIndex = direction === "prev"
+        ? (currentIndex - 1 + quotes.length) % quotes.length
+        : (currentIndex + 1) % quotes.length;
+      transitionTo(nextIndex, direction);
+    }
+
+    function showRandomQuote() {
+      let nextIndex = currentIndex;
+      while (nextIndex === currentIndex) {
+        nextIndex = Math.floor(Math.random() * quotes.length);
+      }
+      transitionTo(nextIndex, "next");
+    }
+
+    document.querySelector("#prevButton").addEventListener("click", () => moveCard("prev"));
+    document.querySelector("#nextButton").addEventListener("click", () => moveCard("next"));
+    document.querySelector("#randomButton").addEventListener("click", showRandomQuote);
+
+    window.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") moveCard("prev");
+      if (event.key === "ArrowRight") moveCard("next");
+    });
+
+    renderQuote();
+  </script>
+</body>
+</html>
